@@ -75,7 +75,7 @@ export class NutriaPlayer {
     this.prevJumpDown = input.jump;
 
     if (jumpPressed) {
-      this.jumpBuffer = 0.13;
+      this.jumpBuffer = 0.16;
     } else if (this.jumpBuffer > 0) {
       this.jumpBuffer -= dt;
     }
@@ -131,8 +131,8 @@ export class NutriaPlayer {
     const ROLL_FRICTION = 95 * waterFactor;
     const MAX_RUN = 345 * waterFactor;
     const MAX_ROLL = 560 * waterFactor;
-    const GRAVITY = this.inWater ? 520 : 940;
-    const JUMP_VEL = this.inWater ? -255 : -355;
+    const GRAVITY = this.inWater ? 500 : 875;
+    const JUMP_VEL = this.inWater ? -315 : -415;
 
     // --- HURT STATE ---
     if (this.hurt) {
@@ -156,7 +156,7 @@ export class NutriaPlayer {
 
     // --- GROUNDED MOVEMENT ---
     if (this.grounded) {
-      this.coyoteTimer = 0.1;
+      this.coyoteTimer = 0.14;
 
       // Update ground slope angle
       if (this.onPlatform) {
@@ -308,9 +308,9 @@ export class NutriaPlayer {
         if (this.vx > -MAX_RUN) this.vx = Math.max(-MAX_RUN, this.vx - AIR_ACCEL * dt);
       }
 
-      // Variable jump height cut
-      if (jumpReleased && this.vy < -150) {
-        this.vy = -150;
+      // Generous variable jump height cut (even a quick tap gives a strong, high hop!)
+      if (jumpReleased && this.vy < -235) {
+        this.vy = -235;
       }
 
       this.vy = Math.min(540, this.vy + GRAVITY * dt);

@@ -9,6 +9,7 @@ import { getGroundY } from './physics.js';
 const canvas = document.getElementById('game-canvas');
 const titleScreen = document.getElementById('title-screen');
 const pauseScreen = document.getElementById('pause-screen');
+const gameoverScreen = document.getElementById('gameover-screen');
 const clearScreen = document.getElementById('clear-screen');
 const atmosphereOverlay = document.getElementById('atmosphere-overlay');
 
@@ -16,6 +17,8 @@ const btnStart = document.getElementById('btn-start');
 const btnResume = document.getElementById('btn-resume');
 const btnPauseRestart = document.getElementById('btn-pause-restart');
 const btnPauseZones = document.getElementById('btn-pause-zones');
+const btnGameoverRetry = document.getElementById('btn-gameover-retry');
+const btnGameoverZones = document.getElementById('btn-gameover-zones');
 const btnNextAct = document.getElementById('btn-next-act');
 const btnPlayAgain = document.getElementById('btn-play-again');
 const btnClearZones = document.getElementById('btn-clear-zones');
@@ -93,10 +96,12 @@ document.querySelectorAll('.touch-btn').forEach((btn) => {
 });
 
 // Game State
-let mode = 'title'; // 'title' | 'playing' | 'paused' | 'clear'
+const MAX_LIVES = 3;
+let mode = 'title'; // 'title' | 'playing' | 'paused' | 'gameover' | 'clear'
 let selectedZoneId = 1;
 let level = createLevelById(selectedZoneId);
 let player = new NutriaPlayer(level.spawn.x, level.spawn.y);
+let lives = MAX_LIVES;
 let boudinCount = 0;
 let kills = 0;
 let runTime = 0;
@@ -160,6 +165,7 @@ function returnToZoneSelect() {
   mode = 'title';
   audio.setChaseMode(false);
   pauseScreen.classList.remove('active');
+  gameoverScreen.classList.remove('active');
   clearScreen.classList.remove('active');
   titleScreen.classList.add('active');
   selectZonePreview(selectedZoneId);
@@ -179,6 +185,7 @@ function startNewRun(zoneId = selectedZoneId) {
   level = createLevelById(selectedZoneId);
   respawnPoint = { x: level.spawn.x, y: level.spawn.y };
   player = new NutriaPlayer(respawnPoint.x, respawnPoint.y);
+  lives = MAX_LIVES;
   boudinCount = 0;
   kills = 0;
   runTime = 0;
@@ -197,6 +204,7 @@ function startNewRun(zoneId = selectedZoneId) {
 
   titleScreen.classList.remove('active');
   pauseScreen.classList.remove('active');
+  gameoverScreen.classList.remove('active');
   clearScreen.classList.remove('active');
   mode = 'playing';
 
@@ -207,6 +215,7 @@ function startNewRun(zoneId = selectedZoneId) {
 function triggerDeath() {
   if (pendingRespawn || mode !== 'playing') return;
   pendingRespawn = true;
+  lives = Math.max(0, lives - 1);
   jumpscareTimer = 0.65;
   audio.playJumpscare();
   addShake(9);
@@ -215,6 +224,14 @@ function triggerDeath() {
 function respawnAtCheckpoint() {
   pendingRespawn = false;
   jumpscareTimer = 0;
+
+  if (lives <= 0) {
+    mode = 'gameover';
+    audio.setChaseMode(false);
+    gameoverScreen.classList.add('active');
+    return;
+  }
+
   boudinCount = 0;
   scatteredBoudin = [];
 
@@ -571,6 +588,8 @@ btnStart.addEventListener('click', () => startNewRun(selectedZoneId));
 btnResume.addEventListener('click', togglePause);
 btnPauseRestart.addEventListener('click', () => startNewRun(selectedZoneId));
 btnPauseZones.addEventListener('click', returnToZoneSelect);
+btnGameoverRetry.addEventListener('click', () => startNewRun(selectedZoneId));
+btnGameoverZones.addEventListener('click', returnToZoneSelect);
 btnNextAct.addEventListener('click', () => startNewRun(Math.min(ZONE_LIST.length, selectedZoneId + 1)));
 btnPlayAgain.addEventListener('click', () => startNewRun(selectedZoneId));
 btnClearZones.addEventListener('click', returnToZoneSelect);
@@ -607,6 +626,8 @@ function frame(now) {
       shakeY: 0,
       time: idleTime,
       boudinCount: 0,
+      lives: MAX_LIVES,
+      maxLives: MAX_LIVES,
       scatteredBoudin: [],
       particles,
       ghostGator,
@@ -640,6 +661,8 @@ function frame(now) {
       shakeY: sy,
       time: runTime,
       boudinCount,
+      lives,
+      maxLives: MAX_LIVES,
       scatteredBoudin,
       particles,
       ghostGator,

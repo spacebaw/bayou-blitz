@@ -401,56 +401,73 @@ export function drawBoudinHD(ctx, x, y, time, isScattered) {
   ctx.restore();
 }
 
-// --- HD ZOMBIE GATOR ---
+// --- HD ZOMBIE GATOR (High-contrast swamp predator with glowing eye & bone ridges!) ---
 export function drawZombieGatorHD(ctx, e, time) {
   ctx.save();
-  ctx.translate(e.x, e.y - 6);
-  ctx.scale(e.dir, 1);
+  ctx.translate(e.x, e.y - 7);
+  ctx.scale(e.dir * 1.16, 1.16);
 
   const chomp = (Math.sin(time * 7 + e.homeX) + 1) * 0.5;
   const walk = Math.sin(time * 9 + e.homeX) * 2.2;
 
-  // Ground shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  // Subtle eerie bioluminescent danger aura so gators pop cleanly out of the swamp dark!
+  const aura = ctx.createRadialGradient(4, -2, 2, 2, -1, 24);
+  aura.addColorStop(0, 'rgba(130, 235, 145, 0.28)');
+  aura.addColorStop(0.65, 'rgba(255, 55, 75, 0.12)');
+  aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = aura;
   ctx.beginPath();
-  ctx.ellipse(0, 6.5, 19, 3, 0, 0, Math.PI * 2);
+  ctx.ellipse(2, -1, 24, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ground shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.beginPath();
+  ctx.ellipse(0, 6.5, 20, 3.2, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Whipping scaly tail
-  ctx.fillStyle = '#1d3629';
+  ctx.fillStyle = '#36694a';
   ctx.beginPath();
   ctx.moveTo(-10, -1);
-  ctx.quadraticCurveTo(-22, -3 + walk * 0.5, -27, 2);
-  ctx.quadraticCurveTo(-18, 5, -10, 4);
+  ctx.quadraticCurveTo(-22, -3 + walk * 0.5, -28, 2);
+  ctx.quadraticCurveTo(-18, 5.5, -10, 4);
   ctx.closePath();
   ctx.fill();
 
-  // Armored mossy back & body
+  // Armored mossy back & body (brighter pale-emerald scales for instant visibility!)
   const bodyGrad = ctx.createLinearGradient(0, -8, 0, 6);
-  bodyGrad.addColorStop(0, '#467355');
-  bodyGrad.addColorStop(0.55, '#254233');
-  bodyGrad.addColorStop(1, '#101f19');
+  bodyGrad.addColorStop(0, '#89cf95');
+  bodyGrad.addColorStop(0.45, '#46875c');
+  bodyGrad.addColorStop(1, '#1a3827');
   ctx.fillStyle = bodyGrad;
   ctx.beginPath();
-  ctx.ellipse(-1, 0, 14, 6.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(-1, 0, 14.5, 6.4, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Exposed bone scutes along ridge
-  ctx.fillStyle = '#c4be9f';
+  // Crisp bright rim outline along back
+  ctx.strokeStyle = 'rgba(185, 248, 195, 0.65)';
+  ctx.lineWidth = 1.0;
+  ctx.beginPath();
+  ctx.ellipse(-1, 0, 14.5, 6.4, 0, Math.PI * 1.05, Math.PI * 1.92);
+  ctx.stroke();
+
+  // Bright gleaming bone scutes along ridge
+  ctx.fillStyle = '#f2eed8';
   for (let rx = -12; rx <= 4; rx += 4.5) {
     ctx.beginPath();
     ctx.moveTo(rx, -4.5);
-    ctx.lineTo(rx + 2, -8.2);
+    ctx.lineTo(rx + 2, -9.0);
     ctx.lineTo(rx + 4, -4.5);
     ctx.closePath();
     ctx.fill();
   }
 
   // Legs
-  ctx.fillStyle = '#1b3025';
+  ctx.fillStyle = '#2d593e';
   ctx.beginPath();
-  ctx.ellipse(-7 + walk, 5, 3.2, 2.2, 0, 0, Math.PI * 2);
-  ctx.ellipse(6 - walk, 5, 3.2, 2.2, 0, 0, Math.PI * 2);
+  ctx.ellipse(-7 + walk, 5, 3.4, 2.3, 0, 0, Math.PI * 2);
+  ctx.ellipse(6 - walk, 5, 3.4, 2.3, 0, 0, Math.PI * 2);
   ctx.fill();
 
   // Snapping Head & Jaws!
@@ -458,46 +475,57 @@ export function drawZombieGatorHD(ctx, e, time) {
   ctx.translate(10, -2);
   // Lower jaw
   ctx.save();
-  ctx.rotate(chomp * 0.34);
-  ctx.fillStyle = '#1e382b';
+  ctx.rotate(chomp * 0.36);
+  ctx.fillStyle = '#386e4c';
   ctx.beginPath();
-  ctx.roundRect(0, 1, 13, 3.6, 1.5);
+  ctx.roundRect(0, 1, 13.5, 3.8, 1.5);
   ctx.fill();
-  // Lower teeth
-  ctx.fillStyle = '#eee9d5';
+  // Bright white lower teeth
+  ctx.fillStyle = '#ffffff';
   for (let tx = 2; tx <= 11; tx += 3) {
     ctx.beginPath();
-    ctx.moveTo(tx, 1); ctx.lineTo(tx + 1, -1.5); ctx.lineTo(tx + 2, 1);
+    ctx.moveTo(tx, 1); ctx.lineTo(tx + 1, -2.0); ctx.lineTo(tx + 2, 1);
     ctx.fill();
   }
   ctx.restore();
 
   // Upper skull & snout
   ctx.save();
-  ctx.rotate(-chomp * 0.25);
-  ctx.fillStyle = '#315741';
+  ctx.rotate(-chomp * 0.28);
+  const snoutGrad = ctx.createLinearGradient(0, -5, 0, 2);
+  snoutGrad.addColorStop(0, '#8dd49a');
+  snoutGrad.addColorStop(1, '#3b734e');
+  ctx.fillStyle = snoutGrad;
   ctx.beginPath();
-  ctx.roundRect(-2, -4.5, 16, 5.4, 2);
+  ctx.roundRect(-2, -4.8, 16.5, 5.6, 2);
   ctx.fill();
-  // Upper fangs
-  ctx.fillStyle = '#f5f2e6';
-  for (let tx = 3; tx <= 12; tx += 3) {
+  // Bright white upper fangs
+  ctx.fillStyle = '#ffffff';
+  for (let tx = 3; tx <= 12.5; tx += 3) {
     ctx.beginPath();
-    ctx.moveTo(tx, 0.8); ctx.lineTo(tx + 1, 3.3); ctx.lineTo(tx + 2, 0.8);
+    ctx.moveTo(tx, 0.8); ctx.lineTo(tx + 1.1, 3.8); ctx.lineTo(tx + 2.2, 0.8);
     ctx.fill();
   }
-  // Glowing crimson zombie eye
-  ctx.fillStyle = '#0c0408';
+  // Blazing glowing crimson zombie eye + lens halo!
+  const eyeGlow = ctx.createRadialGradient(3, -4, 0.5, 3, -4, 7);
+  eyeGlow.addColorStop(0, 'rgba(255, 45, 65, 0.9)');
+  eyeGlow.addColorStop(1, 'rgba(255, 20, 40, 0)');
+  ctx.fillStyle = eyeGlow;
   ctx.beginPath();
-  ctx.arc(2.5, -3.8, 2.4, 0, Math.PI * 2);
+  ctx.arc(3, -4, 7, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#ff243b';
+
+  ctx.fillStyle = '#120408';
   ctx.beginPath();
-  ctx.arc(2.8, -3.8, 1.5, 0, Math.PI * 2);
+  ctx.arc(2.6, -4.0, 2.6, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#fff0c2';
+  ctx.fillStyle = '#ff2942';
   ctx.beginPath();
-  ctx.arc(3.1, -4.0, 0.6, 0, Math.PI * 2);
+  ctx.arc(2.9, -4.0, 1.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff9d6';
+  ctx.beginPath();
+  ctx.arc(3.3, -4.2, 0.75, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 

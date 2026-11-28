@@ -167,6 +167,8 @@ export class BayouRenderer {
       shakeY,
       time,
       boudinCount,
+      lives = 3,
+      maxLives = 3,
       scatteredBoudin,
       particles,
       ghostGator,
@@ -286,7 +288,7 @@ export class BayouRenderer {
     ctx.restore(); // end 3x world scale -> draw ultra-crisp native 1440x810 HUD!
 
     // 7. MODERN HD HUD & CINEMATIC ZONE BANNER (1440x810 native!)
-    this.drawModernHUD(ctx, level, boudinCount, safeT, player, chaseActive, bannerTimer);
+    this.drawModernHUD(ctx, level, boudinCount, lives, maxLives, safeT, player, chaseActive, bannerTimer);
   }
 
   drawSkyAndParallax(ctx, level, vx, vy, time) {
@@ -990,6 +992,17 @@ export class BayouRenderer {
       punch(s.x - vx, s.y - 5 - vy, 38, 0.72);
     }
 
+    // Make Zombie Gators & Swamp Bats clearly visible in the dark swamp!
+    for (let i = 0; i < level.enemies.length; i++) {
+      const e = level.enemies[i];
+      if (!e.alive) continue;
+      if (e.type === 'gator') {
+        punch(e.x - vx, e.y - 8 - vy, 46, 0.84);
+      } else if (e.type === 'bat') {
+        punch(e.x - vx, e.y - vy, 26, 0.62);
+      }
+    }
+
     // Boudin Smoker Shrine
     punch(level.goal.x - vx, level.goal.y - 22 - vy, 125, 1.0);
 
@@ -1040,9 +1053,79 @@ export class BayouRenderer {
     ctx.restore();
   }
 
-  // --- SLEEK MODERN HD HUD (Native 1440x810!) ---
-  drawModernHUD(ctx, level, boudinCount, time, player, chaseActive, bannerTimer) {
+  drawHeartIcon(ctx, cx, cy, size, filled, pulse = 1) {
     ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(pulse, pulse);
+    const s = size;
+
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.42);
+    ctx.bezierCurveTo(-s * 0.62, -s * 0.04, -s * 0.62, -s * 0.56, -s * 0.24, -s * 0.56);
+    ctx.bezierCurveTo(-s * 0.06, -s * 0.56, 0, -s * 0.36, 0, -s * 0.28);
+    ctx.bezierCurveTo(0, -s * 0.36, s * 0.06, -s * 0.56, s * 0.24, -s * 0.56);
+    ctx.bezierCurveTo(s * 0.62, -s * 0.56, s * 0.62, -s * 0.04, 0, s * 0.42);
+    ctx.closePath();
+
+    if (filled) {
+      // Soft crimson glow behind filled heart
+      ctx.shadowColor = 'rgba(255, 45, 75, 0.75)';
+      ctx.shadowBlur = 12;
+      const g = ctx.createLinearGradient(0, -s * 0.55, 0, s * 0.42);
+      g.addColorStop(0, '#ff6b7d');
+      g.addColorStop(0.5, '#e61e39');
+      g.addColorStop(1, '#8c0a1f');
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Specular gloss highlight
+      ctx.fillStyle = 'rgba(255, 235, 240, 0.6)';
+      ctx.beginPath();
+      ctx.ellipse(-s * 0.22, -s * 0.28, s * 0.12, s * 0.07, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 185, 195, 0.75)';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = 'rgba(20, 24, 38, 0.65)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(130, 148, 178, 0.35)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // --- SLEEK MODERN HD HUD (Native 1440x810!) ---
+  drawModernHUD(ctx, level, boudinCount, lives, maxLives, time, player, chaseActive, bannerTimer) {
+    ctx.save();
+
+    // Top-center sleek 3-Heart Lives Counter Pill
+    const heartW = 196;
+    const heartH = 54;
+    const heartX = Math.round((1440 - heartW) / 2);
+    const heartY = 20;
+    const lowLives = lives === 1;
+
+    ctx.fillStyle = lowLives && Math.floor(time * 6) % 2 === 0
+      ? 'rgba(72, 12, 22, 0.8)'
+      : 'rgba(7, 11, 22, 0.72)';
+    ctx.beginPath();
+    ctx.roundRect(heartX, heartY, heartW, heartH, 27);
+    ctx.fill();
+    ctx.strokeStyle = lowLives ? 'rgba(255, 65, 85, 0.65)' : 'rgba(140, 172, 210, 0.25)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    for (let i = 0; i < maxLives; i++) {
+      const filled = i < lives;
+      const hx = heartX + 48 + i * 50;
+      const hy = heartY + 29;
+      const pulse = filled && lowLives ? 1 + Math.sin(time * 10) * 0.1 : 1;
+      this.drawHeartIcon(ctx, hx, hy, 28, filled, pulse);
+    }
 
     // Sleek dark-glass HUD panel top-left
     const x = 22;
