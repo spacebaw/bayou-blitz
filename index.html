@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BAYOU BLITZ: Nutria Nightmare</title>
-  <meta name="description" content="A blistering modern 2D Louisiana swamp horror speed-platformer starring a rolling nutria rat collecting glowing boudin balls across Atchafalaya Deadwater." />
+  <meta name="description" content="A blistering modern 2D Louisiana swamp horror speed-platformer starring a rolling nutria rat collecting glowing boudin balls across 3 haunted bayou zones." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet" />
@@ -18,6 +18,7 @@
 
       <!-- Top-right quick utility bar -->
       <div id="top-controls">
+        <button id="btn-zones" class="hud-btn" title="Zone Select">ZONES</button>
         <button id="btn-mute" class="hud-btn" title="Toggle Audio (M)">AUDIO: ON</button>
         <button id="btn-crt" class="hud-btn" title="Toggle Atmospheric Vignette (C)">VIGNETTE: ON</button>
         <button id="btn-restart" class="hud-btn" title="Restart Level (R)">RETRY</button>
@@ -30,11 +31,25 @@
           <span class="title-top">BAYOU BLITZ</span>
           <span class="title-sub">NUTRIA NIGHTMARE</span>
         </h1>
-        <p class="tagline">Roll fast. Eat boudin. Don't let the deadwater catch you.</p>
+        <p class="tagline">Roll fast. Eat boudin. Survive all three haunted Louisiana zones.</p>
 
-        <div class="zone-preview">
-          <span class="zone-label">ZONE 1 &bull; ACT 1</span>
-          <span class="zone-name">Atchafalaya Deadwater</span>
+        <!-- 3-Act Interactive Zone Selector -->
+        <div class="zone-selector" role="radiogroup" aria-label="Select Zone">
+          <button class="zone-card active" data-zone="1">
+            <span class="zone-label">ACT 1</span>
+            <span class="zone-card-title">Atchafalaya Deadwater</span>
+            <span class="zone-card-sub">Flooded Boardwalk &bull; Ghost Gator</span>
+          </button>
+          <button class="zone-card" data-zone="2">
+            <span class="zone-label">ACT 2</span>
+            <span class="zone-card-title">Manchac Ghost Town</span>
+            <span class="zone-card-sub">Haunted Sugar Mill &bull; Banshee</span>
+          </button>
+          <button class="zone-card" data-zone="3">
+            <span class="zone-label">ACT 3</span>
+            <span class="zone-card-title">Bayou Bloodmoon</span>
+            <span class="zone-card-sub">Cursed Tunnels &bull; Rougarou</span>
+          </button>
         </div>
 
         <button id="btn-start" class="start-btn">ENTER THE SWAMP</button>
@@ -55,13 +70,14 @@
         <div class="overlay-actions">
           <button id="btn-resume" class="start-btn">RESUME</button>
           <button id="btn-pause-restart" class="hud-btn large-btn">RESTART ACT</button>
+          <button id="btn-pause-zones" class="hud-btn large-btn">ZONE SELECT</button>
         </div>
       </div>
 
       <!-- Act Clear Screen -->
       <div id="clear-screen" class="overlay-screen">
-        <div class="blood-moon-badge clear-badge">SURVIVED THE DEADWATER</div>
-        <h2 class="overlay-heading clear-heading">ACT 1 COMPLETE</h2>
+        <div id="clear-badge" class="blood-moon-badge clear-badge">SURVIVED THE DEADWATER</div>
+        <h2 id="clear-heading" class="overlay-heading clear-heading">ACT 1 COMPLETE</h2>
         <div id="clear-rank" class="rank-badge">S</div>
         <div class="score-table">
           <div class="score-row"><span>TIME</span><span id="stat-time">00:00</span></div>
@@ -71,7 +87,9 @@
           <div class="score-row total-row"><span>TOTAL SCORE</span><span id="stat-score">0</span></div>
         </div>
         <div class="overlay-actions">
-          <button id="btn-play-again" class="start-btn">RUN IT BACK</button>
+          <button id="btn-next-act" class="start-btn">NEXT ACT &rarr;</button>
+          <button id="btn-play-again" class="hud-btn large-btn">REPLAY ACT</button>
+          <button id="btn-clear-zones" class="hud-btn large-btn">ZONE SELECT</button>
         </div>
       </div>
 

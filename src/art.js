@@ -917,3 +917,235 @@ export function drawSmokerShrineHD(ctx, goal, time, smokerSpin) {
 
   ctx.restore();
 }
+
+// --- HD ACT 2 BOSS: THE MANCHAC BANSHEE (Shrieking Spectral Swamp Wraith) ---
+export function drawBansheeHD(ctx, boss, time) {
+  ctx.save();
+  const hover = Math.sin(time * 7.5) * 6;
+  ctx.translate(boss.x + 8, boss.y - 26 + hover);
+
+  // Eerie glowing emerald-spectral halo
+  const aura = ctx.createRadialGradient(0, 0, 5, 0, 0, 54);
+  aura.addColorStop(0, 'rgba(130, 255, 195, 0.5)');
+  aura.addColorStop(0.55, 'rgba(42, 185, 130, 0.22)');
+  aura.addColorStop(1, 'rgba(15, 95, 75, 0)');
+  ctx.fillStyle = aura;
+  ctx.beginPath();
+  ctx.arc(0, 0, 54, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Flowing tattered ghostly shroud ribbons streaming behind
+  for (let i = 0; i < 4; i++) {
+    const wave = Math.sin(time * 12 + i * 1.4) * 5;
+    const g = ctx.createLinearGradient(-52, 0, 8, 0);
+    g.addColorStop(0, 'rgba(120, 255, 195, 0)');
+    g.addColorStop(1, i % 2 === 0 ? 'rgba(205, 255, 232, 0.72)' : 'rgba(65, 180, 140, 0.55)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(4, -10 + i * 6);
+    ctx.quadraticCurveTo(-22, -12 + i * 8 + wave, -52 - i * 4, -2 + i * 7 - wave);
+    ctx.quadraticCurveTo(-24, 4 + i * 7 + wave, 6, -3 + i * 6);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Cloaked floating torso
+  const robe = ctx.createLinearGradient(0, -18, 0, 22);
+  robe.addColorStop(0, '#dcfff0');
+  robe.addColorStop(0.5, '#58b895');
+  robe.addColorStop(1, 'rgba(18, 55, 48, 0.1)');
+  ctx.fillStyle = robe;
+  ctx.beginPath();
+  ctx.moveTo(2, -16);
+  ctx.quadraticCurveTo(14, -4, 10, 18);
+  ctx.quadraticCurveTo(-6, 12, -18, 22);
+  ctx.quadraticCurveTo(-14, -6, 2, -16);
+  ctx.closePath();
+  ctx.fill();
+
+  // Reaching ghostly clawed arm lunging right!
+  const reach = Math.sin(time * 14) * 3;
+  ctx.strokeStyle = '#c8ffe6';
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(6, -3);
+  ctx.quadraticCurveTo(18, -8 + reach, 28, -4 + reach);
+  ctx.stroke();
+  // Razor ghostly fingernails
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = '#ffffff';
+  for (let f = -1; f <= 1; f++) {
+    ctx.beginPath();
+    ctx.moveTo(27, -4 + reach);
+    ctx.lineTo(34, -4 + reach + f * 3.8);
+    ctx.stroke();
+  }
+
+  // Shrieking spectral skull-like visage
+  ctx.fillStyle = '#e8fff5';
+  ctx.beginPath();
+  ctx.ellipse(6, -12, 8.5, 10.5, 0.12, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Flowing ghostly hair tendrils
+  ctx.strokeStyle = 'rgba(180, 255, 225, 0.85)';
+  ctx.lineWidth = 2;
+  for (let h = 0; h < 4; h++) {
+    const hw = Math.sin(time * 15 + h) * 3;
+    ctx.beginPath();
+    ctx.moveTo(2, -20 + h * 3);
+    ctx.quadraticCurveTo(-12, -22 + h * 4 + hw, -26, -15 + h * 5 - hw);
+    ctx.stroke();
+  }
+
+  // Hollow wailing mouth & blazing spectral eyes
+  ctx.fillStyle = '#061a14';
+  ctx.beginPath();
+  ctx.ellipse(9.5, -6.5, 3.6, 5.2 + Math.sin(time * 22) * 1.1, 0.08, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#061a14';
+  ctx.beginPath();
+  ctx.ellipse(8.2, -14.2, 2.8, 2.2, -0.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#7dffb3';
+  ctx.beginPath();
+  ctx.arc(8.8, -14.2, 1.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(9.1, -14.4, 0.6, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+// --- HD ACT 3 BOSS: THE BLOODMOON ROUGAROU (Colossal Cajun Swamp Werewolf) ---
+export function drawRougarouBossHD(ctx, boss, time) {
+  ctx.save();
+  const stride = time * 14;
+  const bound = Math.abs(Math.sin(stride)) * -7;
+  ctx.translate(boss.x + 6, boss.y - 22 + bound);
+
+  // Fiery crimson bloodmoon menace aura
+  const aura = ctx.createRadialGradient(4, 0, 6, 4, 0, 58);
+  aura.addColorStop(0, 'rgba(255, 45, 70, 0.42)');
+  aura.addColorStop(0.55, 'rgba(155, 18, 42, 0.2)');
+  aura.addColorStop(1, 'rgba(70, 5, 22, 0)');
+  ctx.fillStyle = aura;
+  ctx.beginPath();
+  ctx.arc(4, 0, 58, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Pumping beastly hind legs
+  const legA = Math.sin(stride) * 11;
+  const legB = Math.sin(stride + Math.PI) * 11;
+  ctx.strokeStyle = '#180d16';
+  ctx.lineWidth = 6.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-12, 8); ctx.lineTo(-14 + legB, 22);
+  ctx.moveTo(-4, 8); ctx.lineTo(-4 + legA, 22);
+  ctx.stroke();
+
+  // Hulking shaggy werewolf torso with crimson rim light
+  const furGrad = ctx.createRadialGradient(4, -6, 2, -2, 0, 26);
+  furGrad.addColorStop(0, '#4f2836');
+  furGrad.addColorStop(0.55, '#24121d');
+  furGrad.addColorStop(1, '#0b060d');
+  ctx.fillStyle = furGrad;
+  ctx.beginPath();
+  ctx.ellipse(-2, -2, 20, 15, -0.25, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Jagged dorsal mane spikes
+  ctx.fillStyle = '#1a0c15';
+  for (let i = 0; i < 5; i++) {
+    const sx = -18 + i * 6.5;
+    const sy = -11 - i * 1.4;
+    ctx.beginPath();
+    ctx.moveTo(sx, sy + 5);
+    ctx.lineTo(sx - 4, sy - 6);
+    ctx.lineTo(sx + 5, sy + 1);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Crimson rim highlight along arched werewolf spine
+  ctx.strokeStyle = 'rgba(255, 75, 95, 0.55)';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.arc(-2, -2, 18.5, Math.PI * 1.05, Math.PI * 1.85);
+  ctx.stroke();
+
+  // Slashing muscular claw arm lunging forward!
+  const slash = Math.sin(stride + 0.6) * 6;
+  ctx.strokeStyle = '#291320';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(8, -2);
+  ctx.quadraticCurveTo(22, -6 + slash, 30, 4 + slash);
+  ctx.stroke();
+
+  // Blazing blood-stained claws
+  ctx.strokeStyle = '#ffeef2';
+  ctx.lineWidth = 1.8;
+  for (let c = -1; c <= 1; c++) {
+    ctx.beginPath();
+    ctx.moveTo(29, 4 + slash + c * 2);
+    ctx.lineTo(37, 7 + slash + c * 4.5);
+    ctx.stroke();
+  }
+
+  // Snarling Wolf Skull & Jaws!
+  ctx.save();
+  ctx.translate(14, -12);
+  ctx.rotate(0.12 + Math.sin(stride) * 0.08);
+
+  // Tall pointed werewolf ears
+  ctx.fillStyle = '#1b0d16';
+  ctx.beginPath();
+  ctx.moveTo(-5, -5); ctx.lineTo(-9, -18); ctx.lineTo(0, -8);
+  ctx.moveTo(1, -6); ctx.lineTo(0, -19); ctx.lineTo(6, -7);
+  ctx.fill();
+
+  // Head & elongated wolf snout
+  ctx.fillStyle = '#2e1623';
+  ctx.beginPath();
+  ctx.ellipse(2, -1, 10, 8.5, 0.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(6, -5.5, 14, 7.2, 3);
+  ctx.fill();
+
+  // Open snarling lower jaw with razor fangs
+  ctx.fillStyle = '#7a0c20';
+  ctx.beginPath();
+  ctx.ellipse(13, 3.5, 7, 4.2, 0.1, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#210f1a';
+  ctx.beginPath();
+  ctx.roundRect(6, 4.5, 13, 3.8, 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  for (let fx = 9; fx <= 17; fx += 3.5) {
+    ctx.beginPath();
+    ctx.moveTo(fx, 1.4); ctx.lineTo(fx + 1.2, 5.2); ctx.lineTo(fx + 2.4, 1.4);
+    ctx.fill();
+  }
+
+  // Blazing Bloodmoon Wolf Eye!
+  ctx.fillStyle = '#ff1c38';
+  ctx.beginPath();
+  ctx.ellipse(5.5, -3.5, 3.2, 2.0, 0.25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff5c2';
+  ctx.beginPath();
+  ctx.arc(6.2, -3.6, 1.0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+  ctx.restore();
+}

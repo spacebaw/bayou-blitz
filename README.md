@@ -23,7 +23,11 @@ Mobile touch controls appear automatically on touchscreens.
 - **Classic Momentum Horror**: Smooth slope & half-pipe physics, 360° Cypress Root Loops, downhill Spin-Roll acceleration, and Bayou Spin-Dash bursts.
 - **Speed = Light**: Standing still lets the swamp darkness close in; rolling fast throws golden sparks that widen your light radius.
 - **Boudin Ball Shield**: Carrying at least 1 boudin ball saves you from death—getting hit scatters your boudin into the mud so you can scramble to scoop them back up.
-- **Level 1 — Atchafalaya Deadwater (Act 1: Flooded Boardwalk)**: Multi-tier high canopy, collapsing boardwalks, flooded deadwater marsh, zombie gators, swamp bats, skeletal swamp hands, and an **Albino Ghost Gator** climax chase to the **Boudin Smoker Shrine**.
+## Haunted Louisiana Zones (3 Acts)
+
+- **Act 1 — Atchafalaya Deadwater** (*The Flooded Boardwalk*): Multi-tier canopy bridges, collapsing boardwalks, flooded marsh, 2 Cypress Root Loops, and the **Albino Ghost Gator** climax chase.
+- **Act 2 — Manchac Ghost Town** (*The Haunted Sugar Mill*): Sinking 1800s mill ruins, collapsing iron flume catwalks, glowing toxic runoff marsh, 3 Mill-Wheel Loops, and **The Manchac Banshee** chase.
+- **Act 3 — Bayou Bloodmoon** (*The Cursed Cypress Tunnels*): Crumbling New Orleans stone crypts, glowing purple bioluminescent cavern roots, 4 giant loops (including a back-to-back double & mid-chase loop), and **The Bloodmoon Rougarou** finale chase!
 - **16-Bit Pixel Art & Procedural Horror Audio**: Crisp `480×270` Sega-Genesis-inspired visuals with dynamic thunder & lightning, blood moon, CRT scanlines, and real-time synthesized FM horror soundtrack & storm SFX.
 
 ## Run Locally

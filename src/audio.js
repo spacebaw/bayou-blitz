@@ -13,6 +13,7 @@ export class HorrorAudio {
     this.muted = false;
     this.started = false;
     this.chaseMode = false;
+    this.zoneId = 1;
     this.playingMusic = false;
     this.stepIndex = 0;
     this.nextStepTime = 0;
@@ -77,6 +78,10 @@ export class HorrorAudio {
     this.chaseMode = active;
   }
 
+  setZone(zoneId) {
+    this.zoneId = zoneId;
+  }
+
   startRain() {
     if (!this.ctx || !this.noiseBuffer || this.rainNode) return;
     const src = this.ctx.createBufferSource();
@@ -111,7 +116,8 @@ export class HorrorAudio {
       if (!this.playingMusic || !this.ctx || this.ctx.state !== 'running') return;
       while (this.nextStepTime < this.ctx.currentTime + 0.15) {
         this.scheduleMusicStep(this.stepIndex, this.nextStepTime);
-        const bpm = this.chaseMode ? 168 : 134;
+        const baseBpm = this.zoneId === 3 ? 150 : (this.zoneId === 2 ? 142 : 134);
+        const bpm = this.chaseMode ? baseBpm + 34 : baseBpm;
         const stepDur = 60 / bpm / 4; // 16th note
         this.nextStepTime += stepDur;
         this.stepIndex = (this.stepIndex + 1) % 64;
@@ -131,8 +137,9 @@ export class HorrorAudio {
     return 440 * Math.pow(2, (m - 69) / 12);
   }
 
-  // Dark 16-Bit Genesis FM-style Bayou Horror Loop (D Harmonic Minor / Phrygian)
+  // Dark Genesis FM-style Bayou Horror Loop (adapts key & mood per Zone!)
   scheduleMusicStep(step, t) {
+    const transpose = this.zoneId === 2 ? 3 : (this.zoneId === 3 ? -2 : 0);
     // Driving ominous synth bass (16-step pattern repeated with variation)
     const bassPattern = [
       38, 0, 38, 41, 38, 0, 45, 44,
@@ -142,7 +149,7 @@ export class HorrorAudio {
     ];
     const bassNote = bassPattern[step % 32];
     if (bassNote) {
-      this.playFMNote(this.midiToFreq(bassNote), t, 0.14, 'sawtooth', 0.24, 2.0, 260);
+      this.playFMNote(this.midiToFreq(bassNote + transpose), t, 0.14, 'sawtooth', 0.24, this.zoneId === 2 ? 2.5 : 2.0, 260);
     }
 
     // Haunting Cajun horror fiddle / music-box lead
@@ -158,21 +165,21 @@ export class HorrorAudio {
     ];
     const leadNote = leadPattern[step];
     if (leadNote) {
-      const pitchShift = this.chaseMode ? 1 : 0; // Semitone dread shift during chase!
+      const pitchShift = (this.chaseMode ? 1 : 0) + transpose;
       this.playFMNote(
         this.midiToFreq(leadNote + pitchShift),
         t,
         this.chaseMode ? 0.16 : 0.24,
-        'square',
+        this.zoneId === 3 ? 'sawtooth' : 'square',
         0.13,
-        3.5,
+        this.zoneId === 2 ? 4.0 : 3.5,
         140
       );
     }
 
     // Low eerie pad drone every 16 steps
     if (step % 16 === 0) {
-      const drone = step < 32 ? 50 : 46;
+      const drone = (step < 32 ? 50 : 46) + transpose;
       this.playDrone(this.midiToFreq(drone), t, 1.5, 0.09);
     }
 
@@ -547,6 +554,46 @@ export class HorrorAudio {
     osc.start(t);
     osc.stop(t + 0.82);
     this.playThunder(0.75);
+  }
+
+  playBansheeWail() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    [640, 910].forEach((base, i) => {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = i === 0 ? 'sawtooth' : 'sine';
+      osc.frequency.setValueAtTime(base, t);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.45, t + 0.28);
+      osc.frequency.exponentialRampToValueAtTime(base * 0.62, t + 0.95);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.24, t + 0.12);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 1.0);
+      osc.connect(g);
+      g.connect(this.sfxGain);
+      osc.start(t);
+      osc.stop(t + 1.05);
+    });
+    this.playThunder(0.8);
+  }
+
+  playRougarouHowl() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(160, t);
+    osc.frequency.exponentialRampToValueAtTime(420, t + 0.35);
+    osc.frequency.exponentialRampToValueAtTime(125, t + 1.15);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.38, t + 0.16);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 1.2);
+    osc.connect(g);
+    g.connect(this.sfxGain);
+    osc.start(t);
+    osc.stop(t + 1.25);
+    this.playThunder(1.0);
   }
 
   playJumpscare() {

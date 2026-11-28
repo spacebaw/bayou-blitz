@@ -12,6 +12,8 @@ import {
   drawBounceToadHD,
   drawLanternHD,
   drawGhostGatorHD,
+  drawBansheeHD,
+  drawRougarouBossHD,
   drawSmokerShrineHD,
 } from './art.js';
 
@@ -34,11 +36,18 @@ export class BayouRenderer {
     this.lightCanvas.height = this.lightH;
     this.lightCtx = this.lightCanvas.getContext('2d');
 
-    // Load generated painted art assets (with graceful procedural fallbacks)
-    this.skyImg = new Image();
-    this.skyLoaded = false;
-    this.skyImg.onload = () => { this.skyLoaded = true; };
-    this.skyImg.src = './assets/bayou-sky.jpg';
+    // Load generated painted art assets for all 3 zones (with graceful procedural fallbacks)
+    const loadSky = (src) => {
+      const entry = { img: new Image(), loaded: false };
+      entry.img.onload = () => { entry.loaded = true; };
+      entry.img.src = src;
+      return entry;
+    };
+    this.skies = {
+      act1: loadSky('./assets/bayou-sky.jpg'),
+      act2: loadSky('./assets/manchac-sky.jpg'),
+      act3: loadSky('./assets/bloodmoon-sky.jpg'),
+    };
 
     this.jumpscareImg = new Image();
     this.jumpscareLoaded = false;
@@ -176,7 +185,7 @@ export class BayouRenderer {
     ctx.scale(HD_SCALE, HD_SCALE);
 
     // 1. PAINTED BAYOU SKY, BLOOD MOON & MULTI-LAYER PARALLAX SWAMP
-    this.drawSkyAndParallax(ctx, vx, vy, safeT);
+    this.drawSkyAndParallax(ctx, level, vx, vy, safeT);
 
     // 2. WORLD SPACE SCENE
     ctx.save();
@@ -242,9 +251,11 @@ export class BayouRenderer {
     // Front moss/vine rim of Cypress Root Loops
     this.drawLoops(ctx, level, vx, true, safeT);
 
-    // Colossal Albino Ghost Gator Boss
+    // Zone Climax Pursuit Boss (Ghost Gator / Manchac Banshee / Bloodmoon Rougarou)
     if (ghostGator && ghostGator.active) {
-      drawGhostGatorHD(ctx, ghostGator, safeT);
+      if (level.bossType === 'banshee') drawBansheeHD(ctx, ghostGator, safeT);
+      else if (level.bossType === 'rougarou') drawRougarouBossHD(ctx, ghostGator, safeT);
+      else drawGhostGatorHD(ctx, ghostGator, safeT);
     }
 
     // Reflective Translucent Deadwater
@@ -256,7 +267,7 @@ export class BayouRenderer {
     ctx.restore(); // end world space
 
     // 3. MULTI-DEPTH DRIVING RAIN & LOW VOLUMETRIC FOG
-    this.drawForegroundMistAndRain(ctx, vx, safeT);
+    this.drawForegroundMistAndRain(ctx, level, vx, safeT);
 
     // 4. VOLUMETRIC DARKNESS + SPEED-LIGHT + BOUDIN BLOOM
     this.drawLightingMask(ctx, state, vx, vy, safeT);
@@ -275,17 +286,19 @@ export class BayouRenderer {
     ctx.restore(); // end 3x world scale -> draw ultra-crisp native 1440x810 HUD!
 
     // 7. MODERN HD HUD & CINEMATIC ZONE BANNER (1440x810 native!)
-    this.drawModernHUD(ctx, boudinCount, safeT, player, chaseActive, bannerTimer);
+    this.drawModernHUD(ctx, level, boudinCount, safeT, player, chaseActive, bannerTimer);
   }
 
-  drawSkyAndParallax(ctx, vx, vy, time) {
+  drawSkyAndParallax(ctx, level, vx, vy, time) {
     const flash = this.lightningAlpha;
+    const theme = level.theme;
+    const sky = this.skies[level.skyKey] || this.skies.act1;
 
     // Layer 0: Painted AAA Horror Bayou Sky (or rich fallback gradient)
-    if (this.skyLoaded) {
+    if (sky && sky.loaded) {
       // Smooth continuous pan across the wide painted bayou vista (no wrap jump!)
-      const pan = Math.max(0, Math.min(64, (vx / 11200) * 64));
-      ctx.drawImage(this.skyImg, -pan, -6, VIEW_W + 72, VIEW_H + 14);
+      const pan = Math.max(0, Math.min(64, (vx / Math.max(1, level.length)) * 64));
+      ctx.drawImage(sky.img, -pan, -6, VIEW_W + 72, VIEW_H + 14);
       if (flash > 0.15) {
         ctx.fillStyle = `rgba(150, 200, 255, ${flash * 0.28})`;
         ctx.fillRect(0, 0, VIEW_W, VIEW_H);
@@ -343,7 +356,7 @@ export class BayouRenderer {
 
     // Layer 1: Far Gnarled Cypress Forest silhouettes (framed cleanly to reveal painted sky!)
     const farOff = vx * 0.15;
-    const farTreeCol = flash > 0.25 ? 'rgba(26, 40, 56, 0.65)' : 'rgba(6, 12, 22, 0.56)';
+    const farTreeCol = flash > 0.25 ? 'rgba(26, 40, 56, 0.65)' : (theme ? theme.treeFar : 'rgba(6, 12, 22, 0.56)');
     for (let i = -1; i < 5; i++) {
       const bx = i * 160 - (farOff % 160);
       this.drawCypressTree(ctx, bx + 28, VIEW_H + 6, 128 + ((i * 37) % 44), 0.7, farTreeCol, time, i);
@@ -395,7 +408,7 @@ export class BayouRenderer {
 
     // Layer 2: Midground Ancient Moss-Draped Cypress Trunks (parallax 0.36)
     const midOff = vx * 0.36;
-    const midCol = flash > 0.22 ? 'rgba(28, 44, 54, 0.78)' : 'rgba(8, 15, 23, 0.72)';
+    const midCol = flash > 0.22 ? 'rgba(28, 44, 54, 0.78)' : (theme ? theme.treeMid : 'rgba(8, 15, 23, 0.72)');
     for (let i = -1; i < 4; i++) {
       const tx = i * 205 - (midOff % 205);
       this.drawCypressTree(ctx, tx + 42, VIEW_H + 14, 248, 0.96, midCol, time, i + 10);
@@ -525,12 +538,13 @@ export class BayouRenderer {
     }
     if (current.length > 1) spans.push(current);
 
+    const th = level.theme;
     for (const pts of spans) {
       // 1. Deep layered bayou mud & dark root soil fill
       const earthGrad = ctx.createLinearGradient(0, vy + 120, 0, bottomY);
-      earthGrad.addColorStop(0, '#2a1e1c');
-      earthGrad.addColorStop(0.28, '#1a1317');
-      earthGrad.addColorStop(1, '#09070d');
+      earthGrad.addColorStop(0, th ? th.earthTop : '#2a1e1c');
+      earthGrad.addColorStop(0.28, th ? th.earthMid : '#1a1317');
+      earthGrad.addColorStop(1, th ? th.earthBot : '#09070d');
 
       ctx.fillStyle = earthGrad;
       ctx.beginPath();
@@ -600,7 +614,7 @@ export class BayouRenderer {
       ctx.restore();
 
       // 3. Thick overhanging mossy swamp turf crust
-      ctx.strokeStyle = '#3d281f';
+      ctx.strokeStyle = th ? th.crustBark : '#3d281f';
       ctx.lineWidth = 8.5;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -609,7 +623,7 @@ export class BayouRenderer {
       for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + 4);
       ctx.stroke();
 
-      ctx.strokeStyle = '#254f36';
+      ctx.strokeStyle = th ? th.grass : '#254f36';
       ctx.lineWidth = 5.5;
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y + 1.5);
@@ -617,7 +631,7 @@ export class BayouRenderer {
       ctx.stroke();
 
       // Wet specular moonlight rim along top surface
-      ctx.strokeStyle = this.lightningAlpha > 0.25 ? '#9cd4ba' : '#539468';
+      ctx.strokeStyle = this.lightningAlpha > 0.25 ? (th ? th.rimFlash : '#9cd4ba') : (th ? th.rim : '#539468');
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
@@ -625,7 +639,7 @@ export class BayouRenderer {
       ctx.stroke();
 
       // 4. Swaying blades of swamp grass & ferns along the ground edge
-      ctx.strokeStyle = '#346e48';
+      ctx.strokeStyle = th ? th.blade : '#346e48';
       ctx.lineWidth = 1.1;
       for (let i = 0; i < pts.length; i += 2) {
         const p = pts[i];
@@ -662,10 +676,11 @@ export class BayouRenderer {
         ctx.strokeStyle = '#1b1212';
         ctx.stroke();
 
+        const th = level.theme;
         ctx.beginPath();
         ctx.arc(lp.cx, lp.cy, lp.r + 6, 0, Math.PI * 2);
         ctx.lineWidth = 13;
-        ctx.strokeStyle = '#472d21';
+        ctx.strokeStyle = th ? th.loopOuter : '#472d21';
         ctx.stroke();
 
         // Braided lighter vine highlight
@@ -673,7 +688,7 @@ export class BayouRenderer {
         ctx.arc(lp.cx, lp.cy, lp.r + 4, 0, Math.PI * 2);
         ctx.lineWidth = 4;
         ctx.setLineDash([12, 8]);
-        ctx.strokeStyle = '#6b4530';
+        ctx.strokeStyle = th ? th.loopStripe : '#6b4530';
         ctx.stroke();
         ctx.setLineDash([]);
 
@@ -681,20 +696,23 @@ export class BayouRenderer {
         ctx.beginPath();
         ctx.arc(lp.cx, lp.cy, lp.r - 2, 0, Math.PI * 2);
         ctx.lineWidth = 4;
-        ctx.strokeStyle = '#2d6342';
+        ctx.strokeStyle = th ? th.loopInner : '#2d6342';
         ctx.stroke();
       } else {
         // Glowing bioluminescent swamp mushrooms/spores marking the loop rim!
+        const th = level.theme;
         for (let a = 0; a < 12; a++) {
           const ang = (a / 12) * Math.PI * 2;
           const mx = lp.cx + Math.cos(ang) * (lp.r + 6);
           const my = lp.cy + Math.sin(ang) * (lp.r + 6);
           const pulse = 0.55 + Math.sin(time * 5 + a) * 0.35;
-          ctx.fillStyle = `rgba(110, 240, 164, ${pulse})`;
+          ctx.fillStyle = th ? th.loopSpore : `rgba(110, 240, 164, ${pulse})`;
+          ctx.globalAlpha = pulse;
           ctx.beginPath();
           ctx.arc(mx, my, 1.9, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.globalAlpha = 1;
       }
       ctx.restore();
     }
@@ -811,6 +829,7 @@ export class BayouRenderer {
 
   // --- REFLECTIVE MURKY DEADWATER ---
   drawWaterZones(ctx, level, vx, time) {
+    const th = level.theme;
     for (let i = 0; i < level.waterZones.length; i++) {
       const w = level.waterZones[i];
       if (w.x2 < vx || w.x1 > vx + VIEW_W) continue;
@@ -820,16 +839,16 @@ export class BayouRenderer {
 
       // Deep gradient swamp water
       const wg = ctx.createLinearGradient(0, w.y, 0, w.y + 120);
-      wg.addColorStop(0, 'rgba(24, 78, 76, 0.54)');
-      wg.addColorStop(0.35, 'rgba(10, 38, 42, 0.74)');
+      wg.addColorStop(0, th ? th.waterTop : 'rgba(24, 78, 76, 0.54)');
+      wg.addColorStop(0.35, th ? th.waterMid : 'rgba(10, 38, 42, 0.74)');
       wg.addColorStop(1, 'rgba(3, 12, 18, 0.92)');
       ctx.fillStyle = wg;
       ctx.fillRect(xStart, w.y, width, 150);
 
-      // Animated reflective sine wave shimmer (reflects blood moon & lightning!)
+      // Animated reflective sine wave shimmer
       ctx.strokeStyle = this.lightningAlpha > 0.25
         ? 'rgba(210, 240, 255, 0.85)'
-        : 'rgba(135, 215, 195, 0.55)';
+        : (th ? th.waterShimmer : 'rgba(135, 215, 195, 0.55)');
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       for (let rx = xStart; rx <= xEnd; rx += 6) {
@@ -839,8 +858,8 @@ export class BayouRenderer {
       }
       ctx.stroke();
 
-      // Crimson moon reflection glints on the water
-      ctx.fillStyle = 'rgba(215, 55, 65, 0.2)';
+      // Moon reflection glints on the water
+      ctx.fillStyle = th ? th.moonTint : 'rgba(215, 55, 65, 0.2)';
       for (let rx = Math.floor(xStart / 28) * 28; rx < xEnd; rx += 28) {
         const shimmer = Math.sin(time * 3.5 + rx) * 4;
         ctx.fillRect(rx + shimmer, w.y + 4, 14, 1.5);
@@ -881,13 +900,14 @@ export class BayouRenderer {
     }
   }
 
-  drawForegroundMistAndRain(ctx, vx, time) {
+  drawForegroundMistAndRain(ctx, level, vx, time) {
+    const fogCol = level.theme ? level.theme.fogColor : 'rgba(65, 110, 115, 0.16)';
     // Low rolling volumetric fog wisps across the bottom edge
     for (let i = 0; i < 4; i++) {
       const fx = ((i * 170 - vx * 0.55 - time * 18) % (VIEW_W + 220) + (VIEW_W + 220)) % (VIEW_W + 220) - 110;
       const fy = VIEW_H - 18 + (i % 2) * 10;
       const fog = ctx.createRadialGradient(fx, fy, 8, fx, fy, 110);
-      fog.addColorStop(0, 'rgba(65, 110, 115, 0.16)');
+      fog.addColorStop(0, fogCol);
       fog.addColorStop(1, 'rgba(30, 55, 65, 0)');
       ctx.fillStyle = fog;
       ctx.beginPath();
@@ -1021,7 +1041,7 @@ export class BayouRenderer {
   }
 
   // --- SLEEK MODERN HD HUD (Native 1440x810!) ---
-  drawModernHUD(ctx, boudinCount, time, player, chaseActive, bannerTimer) {
+  drawModernHUD(ctx, level, boudinCount, time, player, chaseActive, bannerTimer) {
     ctx.save();
 
     // Sleek dark-glass HUD panel top-left
@@ -1096,12 +1116,12 @@ export class BayouRenderer {
     ctx.fillStyle = spdRatio > 0.65 ? '#ffbe4f' : '#c6d1e6';
     ctx.fillText(`${mph} MPH`, x + 252, y + 86);
 
-    // ALBINO GHOST GATOR CHASE ALERT BAR
+    // BOSS CHASE ALERT BAR
     if (chaseActive) {
       const pulse = 0.65 + Math.sin(time * 12) * 0.35;
       ctx.fillStyle = `rgba(155, 14, 28, ${0.65 + pulse * 0.25})`;
       ctx.beginPath();
-      ctx.roundRect(500, 728, 440, 52, 10);
+      ctx.roundRect(470, 728, 500, 52, 10);
       ctx.fill();
       ctx.strokeStyle = `rgba(255, 85, 98, ${pulse})`;
       ctx.lineWidth = 2;
@@ -1110,7 +1130,7 @@ export class BayouRenderer {
       ctx.font = '900 20px "Cinzel", Georgia, serif';
       ctx.fillStyle = '#fff3d6';
       ctx.textAlign = 'center';
-      ctx.fillText('RUN! THE ALBINO GHOST GATOR!', 720, 761);
+      ctx.fillText(`RUN! ${level.bossName || 'GHOST GATOR'}!`, 720, 761);
       ctx.textAlign = 'left';
     }
 
@@ -1120,9 +1140,9 @@ export class BayouRenderer {
       const slide = bannerTimer < 0.6 ? (1 - bannerTimer / 0.6) * 90 : 0;
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = 'rgba(6, 10, 20, 0.84)';
+      ctx.fillStyle = 'rgba(6, 10, 20, 0.86)';
       ctx.beginPath();
-      ctx.roundRect(410 - slide, 265, 620, 128, 12);
+      ctx.roundRect(400 - slide, 265, 640, 128, 12);
       ctx.fill();
       ctx.strokeStyle = 'rgba(255, 190, 79, 0.35)';
       ctx.lineWidth = 1.5;
@@ -1131,20 +1151,20 @@ export class BayouRenderer {
       // Crimson accent stripe
       ctx.fillStyle = '#c9222b';
       ctx.beginPath();
-      ctx.roundRect(410 - slide, 265, 10, 128, [12, 0, 0, 12]);
+      ctx.roundRect(400 - slide, 265, 10, 128, [12, 0, 0, 12]);
       ctx.fill();
 
       ctx.font = '800 13px "Outfit", sans-serif';
       ctx.fillStyle = '#6ef0a4';
-      ctx.fillText('ZONE 1  •  ACT 1', 444 - slide, 300);
+      ctx.fillText(level.zoneLabel || 'ZONE 1  •  ACT 1', 434 - slide, 300);
 
       ctx.font = '900 32px "Cinzel", Georgia, serif';
       ctx.fillStyle = '#ffbe4f';
-      ctx.fillText('ATCHAFALAYA DEADWATER', 444 - slide, 342);
+      ctx.fillText(level.name || 'ATCHAFALAYA DEADWATER', 434 - slide, 342);
 
       ctx.font = '600 16px "Outfit", sans-serif';
       ctx.fillStyle = '#d4dce8';
-      ctx.fillText('The Flooded Boardwalk', 444 - slide, 372);
+      ctx.fillText(level.subtitle || 'The Flooded Boardwalk', 434 - slide, 372);
       ctx.restore();
     }
 

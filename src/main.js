@@ -1,9 +1,9 @@
-// BAYOU BLITZ: Nutria Nightmare — Main Game Loop, Collision, Boss Chase & UI Wiring
+// BAYOU BLITZ: Nutria Nightmare — Main Game Loop, Multi-Act Progression, Boss Chase & UI Wiring
 import { HorrorAudio } from './audio.js';
 import { NutriaPlayer } from './player.js';
 import { ParticleSystem } from './particles.js';
 import { BayouRenderer, VIEW_W, VIEW_H } from './renderer.js';
-import { createLevel1 } from './level1.js';
+import { createLevelById, ZONE_LIST } from './levels.js';
 import { getGroundY } from './physics.js';
 
 const canvas = document.getElementById('game-canvas');
@@ -15,10 +15,15 @@ const atmosphereOverlay = document.getElementById('atmosphere-overlay');
 const btnStart = document.getElementById('btn-start');
 const btnResume = document.getElementById('btn-resume');
 const btnPauseRestart = document.getElementById('btn-pause-restart');
+const btnPauseZones = document.getElementById('btn-pause-zones');
+const btnNextAct = document.getElementById('btn-next-act');
 const btnPlayAgain = document.getElementById('btn-play-again');
+const btnClearZones = document.getElementById('btn-clear-zones');
+const btnZones = document.getElementById('btn-zones');
 const btnMute = document.getElementById('btn-mute');
 const btnCrt = document.getElementById('btn-crt');
 const btnRestart = document.getElementById('btn-restart');
+const zoneCards = document.querySelectorAll('.zone-card');
 
 const audio = new HorrorAudio();
 const particles = new ParticleSystem();
@@ -89,7 +94,8 @@ document.querySelectorAll('.touch-btn').forEach((btn) => {
 
 // Game State
 let mode = 'title'; // 'title' | 'playing' | 'paused' | 'clear'
-let level = createLevel1();
+let selectedZoneId = 1;
+let level = createLevelById(selectedZoneId);
 let player = new NutriaPlayer(level.spawn.x, level.spawn.y);
 let boudinCount = 0;
 let kills = 0;
@@ -139,12 +145,38 @@ function togglePause() {
   }
 }
 
-function startNewRun() {
+function selectZonePreview(zoneId) {
+  selectedZoneId = zoneId;
+  zoneCards.forEach((c) => {
+    c.classList.toggle('active', Number(c.dataset.zone) === zoneId);
+  });
+  if (mode === 'title') {
+    level = createLevelById(selectedZoneId);
+    player = new NutriaPlayer(level.spawn.x, level.spawn.y);
+  }
+}
+
+function returnToZoneSelect() {
+  mode = 'title';
+  audio.setChaseMode(false);
+  pauseScreen.classList.remove('active');
+  clearScreen.classList.remove('active');
+  titleScreen.classList.add('active');
+  selectZonePreview(selectedZoneId);
+}
+
+function startNewRun(zoneId = selectedZoneId) {
+  selectedZoneId = zoneId;
+  zoneCards.forEach((c) => {
+    c.classList.toggle('active', Number(c.dataset.zone) === selectedZoneId);
+  });
+
   audio.init();
+  audio.setZone(selectedZoneId);
   audio.setChaseMode(false);
   audio.startMusic();
 
-  level = createLevel1();
+  level = createLevelById(selectedZoneId);
   respawnPoint = { x: level.spawn.x, y: level.spawn.y };
   player = new NutriaPlayer(respawnPoint.x, respawnPoint.y);
   boudinCount = 0;
@@ -420,30 +452,34 @@ function updateWorld(dt) {
     }
   }
 
-  // --- ALBINO GHOST GATOR CLIMAX CHASE! ---
+  // --- ZONE BOSS CLIMAX CHASE! ---
   if (!ghostGator.active && !ghostGator.defeated && player.x >= level.chaseTriggerX) {
     ghostGator.active = true;
-    ghostGator.x = player.x - 190;
+    ghostGator.x = player.x - 195;
     ghostGator.y = player.y;
     audio.setChaseMode(true);
-    audio.playGatorRoar();
+    if (level.bossType === 'banshee') audio.playBansheeWail();
+    else if (level.bossType === 'rougarou') audio.playRougarouHowl();
+    else audio.playGatorRoar();
     renderer.triggerLightning(audio, addShake, true);
   }
 
   if (ghostGator.active) {
-    // Menacing rubber-band chase speed: keeps dread right behind your tail!
+    // Menacing rubber-band chase speed (scales up slightly across Acts 1 -> 3!)
+    const actBonus = (level.id - 1) * 16;
     const distBehind = player.x - ghostGator.x;
-    const chaseSpeed = distBehind > 190 ? 335 : (distBehind > 110 ? 255 : 225);
+    const chaseSpeed = (distBehind > 190 ? 335 : (distBehind > 110 ? 255 : 225)) + actBonus;
     ghostGator.x += chaseSpeed * dt;
     const gy = getGroundY(level, ghostGator.x);
     const targetY = gy !== null ? gy : player.y;
     ghostGator.y += (targetY - ghostGator.y) * Math.min(1, dt * 8);
 
     if (Math.random() < 0.45) {
-      particles.spawnSmoke(ghostGator.x - 32, ghostGator.y - 14, '#a6d8eb');
+      const smokeCol = level.bossType === 'banshee' ? '#8fffc8' : (level.bossType === 'rougarou' ? '#ff5568' : '#a6d8eb');
+      particles.spawnSmoke(ghostGator.x - 32, ghostGator.y - 14, smokeCol);
     }
 
-    // Chomp collision!
+    // Contact collision!
     if (Math.abs(player.x - (ghostGator.x + 12)) < 24 && Math.abs((player.y - 10) - (ghostGator.y - 16)) < 22) {
       triggerDeath();
     }
@@ -475,13 +511,28 @@ function showActClear() {
   const secs = Math.floor(runTime % 60);
   const timeStr = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   const mph = Math.round(player.topSpeed * 0.16);
-  const timeBonus = Math.max(500, Math.round(6000 - runTime * 45));
+  const timeBonus = Math.max(500, Math.round(6500 - runTime * 42));
   const totalScore = timeBonus + boudinCount * 100 + kills * 250;
 
   let rank = 'C';
-  if (totalScore >= 8500 && runTime < 80) rank = 'S';
+  if (totalScore >= 8500 && runTime < 85) rank = 'S';
   else if (totalScore >= 6500) rank = 'A';
   else if (totalScore >= 4500) rank = 'B';
+
+  const hasNext = selectedZoneId < ZONE_LIST.length;
+  document.getElementById('clear-badge').textContent = hasNext
+    ? `SURVIVED ${level.name}`
+    : 'ALL 3 HAUNTED ZONES CONQUERED!';
+  document.getElementById('clear-heading').textContent = hasNext
+    ? `ACT ${level.id} COMPLETE`
+    : 'BAYOU LEGEND!';
+
+  if (hasNext) {
+    btnNextAct.classList.remove('hidden-btn');
+    btnNextAct.textContent = `NEXT: ACT ${selectedZoneId + 1} →`;
+  } else {
+    btnNextAct.classList.add('hidden-btn');
+  }
 
   document.getElementById('stat-time').textContent = timeStr;
   document.getElementById('stat-boudin').textContent = String(boudinCount);
@@ -509,15 +560,25 @@ function updateCamera(dt) {
   }
 }
 
-// Wire buttons
-btnStart.addEventListener('click', startNewRun);
+// Wire buttons & 3-Zone Selector
+zoneCards.forEach((card) => {
+  card.addEventListener('click', () => {
+    selectZonePreview(Number(card.dataset.zone));
+  });
+});
+
+btnStart.addEventListener('click', () => startNewRun(selectedZoneId));
 btnResume.addEventListener('click', togglePause);
-btnPauseRestart.addEventListener('click', startNewRun);
-btnPlayAgain.addEventListener('click', startNewRun);
+btnPauseRestart.addEventListener('click', () => startNewRun(selectedZoneId));
+btnPauseZones.addEventListener('click', returnToZoneSelect);
+btnNextAct.addEventListener('click', () => startNewRun(Math.min(ZONE_LIST.length, selectedZoneId + 1)));
+btnPlayAgain.addEventListener('click', () => startNewRun(selectedZoneId));
+btnClearZones.addEventListener('click', returnToZoneSelect);
+btnZones.addEventListener('click', returnToZoneSelect);
 btnMute.addEventListener('click', toggleMuteUI);
 btnCrt.addEventListener('click', toggleCrtUI);
 btnRestart.addEventListener('click', () => {
-  if (mode !== 'title') startNewRun();
+  if (mode !== 'title') startNewRun(selectedZoneId);
 });
 
 // Fixed-timestep 60 FPS main loop
