@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BAYOU BLITZ: Nutria Nightmare</title>
+  <meta name="description" content="A blistering 16-bit Louisiana swamp horror speed-platformer starring a rolling nutria rat collecting boudin balls across Atchafalaya Deadwater." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <div id="viewport-frame">
+      <canvas id="game-canvas" width="480" height="270"></canvas>
+      <div id="crt-overlay" aria-hidden="true"></div>
+
+      <!-- Top-right quick utility bar -->
+      <div id="top-controls">
+        <button id="btn-mute" class="pixel-btn" title="Toggle Audio (M)">SFX: ON</button>
+        <button id="btn-crt" class="pixel-btn" title="Toggle CRT Scanlines (C)">CRT: ON</button>
+        <button id="btn-restart" class="pixel-btn" title="Restart Level (R)">RETRY</button>
+      </div>
+
+      <!-- Title Screen Overlay -->
+      <div id="title-screen" class="overlay-screen active">
+        <div class="blood-moon-badge">16-BIT BAYOU HORROR</div>
+        <h1 class="game-title">
+          <span class="title-top">BAYOU BLITZ</span>
+          <span class="title-sub">NUTRIA NIGHTMARE</span>
+        </h1>
+        <p class="tagline">ROLL FAST. EAT BOUDIN. DON'T LET THE DARK CATCH YOU.</p>
+
+        <div class="zone-preview">
+          <span class="zone-label">ZONE 1 &bull; ACT 1</span>
+          <span class="zone-name">ATCHAFALAYA DEADWATER</span>
+        </div>
+
+        <button id="btn-start" class="start-btn">ENTER THE SWAMP</button>
+
+        <div class="controls-grid">
+          <div class="ctrl-item"><kbd>&larr;</kbd><kbd>&rarr;</kbd> / <kbd>A</kbd><kbd>D</kbd> <span>RUN</span></div>
+          <div class="ctrl-item"><kbd>SPACE</kbd> / <kbd>Z</kbd> <span>JUMP</span></div>
+          <div class="ctrl-item"><kbd>&darr;</kbd> / <kbd>S</kbd> <span>SPIN-ROLL</span></div>
+          <div class="ctrl-item"><kbd>&darr;</kbd> + <kbd>SPACE</kbd> <span>SPIN-DASH</span></div>
+        </div>
+        <p class="horror-tip">TIP: SPEED WIDENS YOUR LIGHT. BOUDIN BALLS PROTECT YOU FROM DEATH.</p>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="pause-screen" class="overlay-screen">
+        <h2 class="overlay-heading">PAUSED</h2>
+        <p class="overlay-sub">THE SWAMP WAITS IN THE DARK...</p>
+        <div class="overlay-actions">
+          <button id="btn-resume" class="start-btn">RESUME</button>
+          <button id="btn-pause-restart" class="pixel-btn large-btn">RESTART ACT</button>
+        </div>
+      </div>
+
+      <!-- Act Clear Screen -->
+      <div id="clear-screen" class="overlay-screen">
+        <div class="blood-moon-badge clear-badge">SURVIVED THE DEADWATER</div>
+        <h2 class="overlay-heading clear-heading">ACT 1 CLEAR!</h2>
+        <div id="clear-rank" class="rank-badge">S</div>
+        <div class="score-table">
+          <div class="score-row"><span>TIME</span><span id="stat-time">00:00</span></div>
+          <div class="score-row"><span>BOUDIN BALLS</span><span id="stat-boudin">0</span></div>
+          <div class="score-row"><span>MONSTERS SMASHED</span><span id="stat-kills">0</span></div>
+          <div class="score-row"><span>TOP SPEED</span><span id="stat-speed">0 MPH</span></div>
+          <div class="score-row total-row"><span>TOTAL SCORE</span><span id="stat-score">0</span></div>
+        </div>
+        <div class="overlay-actions">
+          <button id="btn-play-again" class="start-btn">RUN IT BACK</button>
+        </div>
+      </div>
+
+      <!-- Mobile / Touch Controls (auto-shown on touch devices) -->
+      <div id="touch-controls" aria-label="Touch controls">
+        <div class="touch-dpad">
+          <button class="touch-btn" data-key="left" aria-label="Left">&larr;</button>
+          <button class="touch-btn" data-key="down" aria-label="Crouch / Roll">&darr;</button>
+          <button class="touch-btn" data-key="right" aria-label="Right">&rarr;</button>
+        </div>
+        <div class="touch-actions">
+          <button class="touch-btn touch-jump" data-key="jump" aria-label="Jump / Spin-Dash">JUMP</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
