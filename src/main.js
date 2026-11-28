@@ -329,12 +329,14 @@ function updateWorld(dt) {
   }
 
   // Collect world Boudin Balls
+  const pickupR = player.activeLoop ? 22 : 19;
+  const pickupR2 = pickupR * pickupR;
   for (let i = 0; i < level.boudin.length; i++) {
     const b = level.boudin[i];
     if (b.collected) continue;
     const dx = player.x - b.x;
     const dy = (player.y - 10) - b.y;
-    if (dx * dx + dy * dy < 17 * 17) {
+    if (dx * dx + dy * dy < pickupR2) {
       b.collected = true;
       boudinCount++;
       player.boudinCombo++;

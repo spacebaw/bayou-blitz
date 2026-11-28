@@ -428,13 +428,20 @@ export class NutriaPlayer {
     // Dir 1: theta goes PI/2 -> -3*PI/2 (clockwise in screen coords -> right, up, top, left, exit right)
     this.loopTheta -= this.loopDir * angularVel * dt;
 
-    this.x = lp.cx + Math.cos(this.loopTheta) * lp.r;
-    this.y = lp.cy + Math.sin(this.loopTheta) * lp.r;
+    const innerR = lp.r - 10;
+    const centerX = lp.cx + Math.cos(this.loopTheta) * innerR;
+    const centerY = lp.cy + Math.sin(this.loopTheta) * innerR;
+    // Spin-ball visual center & pickup hitbox sit at (this.x, this.y - 10),
+    // so offsetting y by +10 keeps the rolling nutria flush along the inner loop ring!
+    this.x = centerX;
+    this.y = centerY + 10;
     this.angle = this.loopTheta - (this.loopDir === 1 ? Math.PI / 2 : -Math.PI / 2);
     this.spinFrame += dt * 32;
 
     if (Math.random() < 0.7) {
-      particles.spawnMudSpark(this.x, this.y, -this.loopDir, true);
+      const trackX = lp.cx + Math.cos(this.loopTheta) * lp.r;
+      const trackY = lp.cy + Math.sin(this.loopTheta) * lp.r;
+      particles.spawnMudSpark(trackX, trackY, -this.loopDir, true);
     }
 
     const doneRight = this.loopDir === 1 && this.loopTheta <= -1.5 * Math.PI;
