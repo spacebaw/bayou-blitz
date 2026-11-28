@@ -1,6 +1,8 @@
 # BAYOU BLITZ: Nutria Nightmare
 
-A blistering, 60 FPS 16-bit Louisiana swamp horror side-scroller built with HTML5 Canvas and procedural Web Audio. Play as a rolling Louisiana nutria rat tearing through **Atchafalaya Deadwater** while collecting glowing golden-fried **boudin balls**, outrunning lightning-lit swamp horrors, and surviving the **Albino Ghost Gator**!
+A blistering, 60 FPS modern HD 2D Louisiana swamp horror speed-platformer built with HTML5 Canvas (`1440×810`) and procedural Web Audio. Play as an articulated rolling Louisiana nutria rat tearing through **Atchafalaya Deadwater** while collecting glowing golden-fried **boudin balls**, outrunning lightning-lit swamp horrors, and surviving the **Albino Ghost Gator**!
+
+**Play Live:** https://spacebaw.github.io/bayou-blitz/
 
 ## Play Controls
 

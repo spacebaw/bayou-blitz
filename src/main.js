@@ -1,5 +1,4 @@
 // BAYOU BLITZ: Nutria Nightmare — Main Game Loop, Collision, Boss Chase & UI Wiring
-import { createSprites } from './sprites.js';
 import { HorrorAudio } from './audio.js';
 import { NutriaPlayer } from './player.js';
 import { ParticleSystem } from './particles.js';
@@ -11,7 +10,7 @@ const canvas = document.getElementById('game-canvas');
 const titleScreen = document.getElementById('title-screen');
 const pauseScreen = document.getElementById('pause-screen');
 const clearScreen = document.getElementById('clear-screen');
-const crtOverlay = document.getElementById('crt-overlay');
+const atmosphereOverlay = document.getElementById('atmosphere-overlay');
 
 const btnStart = document.getElementById('btn-start');
 const btnResume = document.getElementById('btn-resume');
@@ -21,10 +20,9 @@ const btnMute = document.getElementById('btn-mute');
 const btnCrt = document.getElementById('btn-crt');
 const btnRestart = document.getElementById('btn-restart');
 
-const sprites = createSprites();
 const audio = new HorrorAudio();
 const particles = new ParticleSystem();
-const renderer = new BayouRenderer(canvas, sprites);
+const renderer = new BayouRenderer(canvas);
 
 // Input state (Keyboard + Mobile Touch)
 const input = { left: false, right: false, down: false, jump: false };
@@ -123,12 +121,12 @@ function addShake(amount) {
 function toggleMuteUI() {
   audio.init();
   const muted = audio.toggleMute();
-  btnMute.textContent = muted ? 'SFX: OFF' : 'SFX: ON';
+  btnMute.textContent = muted ? 'AUDIO: OFF' : 'AUDIO: ON';
 }
 
 function toggleCrtUI() {
-  crtOverlay.classList.toggle('hidden');
-  btnCrt.textContent = crtOverlay.classList.contains('hidden') ? 'CRT: OFF' : 'CRT: ON';
+  atmosphereOverlay.classList.toggle('hidden');
+  btnCrt.textContent = atmosphereOverlay.classList.contains('hidden') ? 'VIGNETTE: OFF' : 'VIGNETTE: ON';
 }
 
 function togglePause() {
